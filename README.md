@@ -207,12 +207,4 @@ Users can review and manage the generated test cases through the Streamlit dashb
 - The current application generates test cases but does not execute them against a real application.
 - Ollama and the selected local model must be installed to generate test cases.
 
-## Author
-
-Developed as an AI Engineering Internship Project.
-
-**Project Name:** TestPilot AI – AI Test Case Generator Agent
-
-**Domain:** Artificial Intelligence / Software Testing
-
-**License:** For educational and internship purposes.
+git add README.md
