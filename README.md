@@ -1,198 +1,218 @@
-# TestPilot AI — AI Test Case Generator Agent
 
-A local-first Streamlit application that turns plain-language software requirements into structured manual QA test cases using an Ollama-hosted local LLM and LangChain.
+# TestPilot AI – AI Test Case Generator Agent
+
+## Project Overview
+
+TestPilot AI is an AI-powered Test Case Generator Agent that automatically analyzes software requirements written in plain English and generates structured software test cases.
+
+The application uses a locally running Large Language Model (LLM) through Ollama to identify key requirements and generate Positive, Negative, and Edge test cases. It provides an interactive dashboard where users can review, edit, delete, save, and export generated test cases.
+
+## Objectives
+
+- Automate test case generation from software requirements.
+- Reduce manual effort in software testing.
+- Generate positive, negative, and edge test scenarios.
+- Provide structured and understandable test cases.
+- Allow users to review and manage generated test cases.
 
 ## Features
 
-- Requirement understanding and concise feature summary
-- Agent-selected positive, negative and edge scenario categories
-- Structured test cases: preconditions, steps, test data, expected result and priority
-- Strict Python-side JSON and field validation
-- Edit and delete generated cases before saving
-- Persistent SQLite history across app restarts
-- CSV export using Pandas
-- Clear handling for empty input, invalid model output and Ollama connection/model errors
+- **Requirement Analysis:** Analyzes software requirements entered in plain English.
+- **AI Test Case Generation:** Generates test cases using a local LLM.
+- **Test Case Categories:** Supports Positive, Negative, and Edge test cases.
+- **Test Case Details:** Includes ID, title, category, preconditions, steps, test data, expected result, and priority.
+- **Edit Test Cases:** Allows users to modify generated test cases.
+- **Delete Test Cases:** Allows users to remove unwanted test cases.
+- **Save History:** Stores generated test cases in an SQLite database.
+- **Load Previous Results:** Allows users to retrieve previously saved test cases.
+- **CSV Export:** Exports test cases into CSV format.
+- **Validation:** Validates the generated JSON response and test case structure.
+- **Local AI Processing:** Uses Ollama to run the language model locally.
 
-## Architecture
+## Technologies Used
+
+| Technology | Purpose |
+|---|---|
+| Python | Main programming language |
+| Streamlit | User interface |
+| Ollama | Local LLM execution |
+| Qwen 2.5 (1.5B) | AI language model |
+| LangChain | LLM integration |
+| SQLite | Database and history storage |
+| Pandas | CSV data handling |
+
+## System Architecture
+
+1. User enters a software requirement.
+2. Streamlit sends the requirement to the AI agent.
+3. The agent uses Ollama and the local language model to analyze the requirement.
+4. The model generates structured JSON containing test cases.
+5. The validation module checks and normalizes the response.
+6. Generated test cases are displayed on the dashboard.
+7. Users can edit, delete, save, reload, and export test cases.
+
+## Project Structure
 
 ```text
-User requirement
-      |
-      v
-Streamlit UI (app.py)
-      |
-      v
-TestCaseAgent (agent.py) ---- LangChain ChatOllama ---- Ollama local model
-      |                                                    |
-      +<---------------- JSON response -------------------+
-      |
-      v
-Python validation (test_case_generator.py)
-      |
-      +----> Session review / edit / delete
-      |
-      +----> SQLite persistence (database.py)
-      |
-      +----> Pandas CSV export (export_utils.py)
+ai-test-case-generator-agent/
+│
+├── app.py
+├── agent.py
+├── prompts.py
+├── test_case_generator.py
+├── database.py
+├── export_utils.py
+├── requirements.txt
+├── README.md
+├── .gitignore
+│
+├── screenshots/
+│   ├── dashboard.png
+│   ├── requirement-prompt.png
+│   └── generated-test-cases.png
+│
+├── tests/
+│   ├── __init__.py
+│   └── test_core.py
+│
+└── data/
 ```
 
-The agent performs a bounded workflow: understand the requirement, select scenario categories, generate test cases, then validate the structured response in Python. It is a single-agent orchestration, not a multi-agent system.
+## Installation and Setup
 
-## Requirements
+### Prerequisites
 
-- Python 3.10 or newer (Python 3.11 recommended)
-- Ollama installed and running
-- A model downloaded in Ollama (default: `llama3.2`)
-- Internet access only for initial Python dependency/model downloads; inference runs locally
+- Python 3.11
+- Git
+- Ollama
 
-## Setup and run
-
-### 1. Download and install Ollama
-
-Install Ollama from [https://ollama.com](https://ollama.com), then open a terminal.
+### Step 1: Clone the Repository
 
 ```bash
-ollama pull llama3.2
+git clone https://github.com/YOUR-USERNAME/ai-test-case-generator-agent.git
 ```
 
-If Ollama is not already running, start it:
+### Step 2: Navigate to the Project Folder
 
 ```bash
-ollama serve
+cd ai-test-case-generator-agent
 ```
 
-Keep the Ollama terminal running. On many desktop installations, Ollama starts automatically.
+### Step 3: Create a Virtual Environment
 
-### 2. Open the project in VS Code
-
-Extract the ZIP, open the `ai-test-case-generator-agent` folder in VS Code, then open its integrated terminal.
-
-### 3. Create a virtual environment
-
-**Windows PowerShell**
-```powershell
+```bash
 python -m venv .venv
-.venv\Scripts\Activate.ps1
 ```
 
-If PowerShell blocks activation, run:
+### Step 4: Activate the Virtual Environment
+
+For Windows PowerShell:
+
 ```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
-.venv\Scripts\Activate.ps1
+.venv\Scripts\activate
 ```
 
-**macOS / Linux**
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-### 4. Install Python dependencies
+### Step 5: Install Dependencies
 
 ```bash
-python -m pip install --upgrade pip
 pip install -r requirements.txt
 ```
 
-### 5. Launch
+### Step 6: Install and Start Ollama
+
+Download Ollama from:
+
+https://ollama.com/download
+
+Pull the required model:
+
+```bash
+ollama pull qwen2.5:1.5b
+```
+
+Make sure the Ollama service is running.
+
+### Step 7: Run the Application
 
 ```bash
 streamlit run app.py
 ```
 
-Streamlit prints a local URL, usually `http://localhost:8501`. Open it in your browser.
+The application will open in your browser, usually at:
 
-## Use the application
+```text
+http://localhost:8501
+```
 
-1. Enter a feature requirement in the **Generate & review** tab.
-2. Select the Ollama model in the sidebar. The default is `llama3.2`.
-3. Click **Generate test cases**.
-4. Review the agent's feature summary, extracted requirements, selected categories and assumptions.
-5. Edit or delete cases as required.
-6. Click **Save to history** to persist the run in SQLite.
-7. Download the reviewed cases as CSV.
+## Screenshots
 
-The SQLite database is created automatically at `data/testpilot.db` the first time the app runs. It is intentionally excluded from Git.
+### 1. Application Dashboard
 
-## Run tests
+![TestPilot AI Dashboard](screenshots/dashboard.png)
+
+### 2. Software Requirement Input
+
+![Software Requirement](screenshots/requirement-prompt.png)
+
+### 3. Generated Test Cases
+
+![Generated Test Cases](screenshots/generated-test-cases.png)
+
+## Testing
+
+Run the automated unit tests using:
 
 ```bash
 python -m unittest discover -s tests -v
 ```
 
-The unit tests cover response validation, malformed output, CSV export and SQLite persistence without requiring Ollama.
+The tests cover:
 
-## Project structure
+- Test case response validation.
+- Invalid JSON handling.
+- Priority validation.
+- Test case ID validation.
+- Empty test case handling.
+- CSV export.
+- Database save and retrieval.
+- Database deletion.
 
-```text
-ai-test-case-generator-agent/
-├── app.py
-├── agent.py
-├── test_case_generator.py
-├── prompts.py
-├── database.py
-├── export_utils.py
-├── requirements.txt
-├── .gitignore
-├── README.md
-└── tests/
-    ├── __init__.py
-    └── test_core.py
-```
+## Expected Output
 
-## Prompt and response contract
+The application generates structured test cases containing:
 
-The model is instructed to return a JSON object with:
+- Test Case ID
+- Test Case Title
+- Category
+- Preconditions
+- Test Steps
+- Test Data
+- Expected Result
+- Priority
 
-- `analysis`: `feature_summary`, `key_requirements`, `selected_categories`, `assumptions`
-- `test_cases`: an array of cases containing `id`, `category`, `title`, `preconditions`, `steps`, `test_data`, `expected_result`, `priority`
+Users can review and manage the generated test cases through the Streamlit dashboard.
 
-Python validates required fields, non-empty text, allowed categories and priorities, non-empty steps, maximum case count and sequential IDs (`TC-001`, ...). Invalid output is rejected rather than displayed or saved.
+## Future Enhancements
 
-## Database design
+- Support for additional local and cloud-based LLMs.
+- Export test cases to Excel and PDF.
+- Integration with test management tools.
+- Advanced requirement coverage analysis.
+- Automated test script generation.
 
-- `runs`: one row per saved requirement generation, including the analysis JSON, model name and timestamp.
-- `test_cases`: child rows linked to a run through a foreign key with cascade delete.
+## Limitations
 
-## Troubleshooting
+- Generated test cases depend on the quality and clarity of the input requirements.
+- AI-generated results should be reviewed by a human before use.
+- The current application generates test cases but does not execute them against a real application.
+- Ollama and the selected local model must be installed to generate test cases.
 
-**Cannot connect to Ollama**
-- Check Ollama is installed and running.
-- Run `ollama serve` in a terminal if needed.
-- Confirm the sidebar URL is `http://localhost:11434`.
+## Author
 
-**Model not found**
-- Run `ollama list` to inspect installed models.
-- Pull the selected model, e.g. `ollama pull llama3.2`.
-- Enter the exact model tag shown by `ollama list` in the sidebar.
+Developed as an AI Engineering Internship Project.
 
-**Generation is slow or fails**
-- Local inference depends on available RAM/CPU/GPU and model size.
-- Try a smaller model such as `llama3.2`.
-- Reduce the maximum test cases and make the requirement more focused.
+**Project Name:** TestPilot AI – AI Test Case Generator Agent
 
-**PowerShell virtual environment activation is blocked**
-- Use the process-scoped execution policy command in the setup section, or use Command Prompt activation: `.venv\\Scripts\\activate.bat`.
+**Domain:** Artificial Intelligence / Software Testing
 
-## Resume-ready project description
-
-**AI Test Case Generator Agent | Python, Streamlit, LangChain, Ollama, SQLite, Pandas**
-- Built a local-first AI-powered QA assistant that transforms natural-language software requirements into structured positive, negative and edge-case test scenarios.
-- Orchestrated requirement analysis and structured generation using LangChain with an Ollama-hosted local LLM.
-- Implemented deterministic JSON validation, editable test-case review, SQLite-backed generation history and Pandas CSV export.
-- Added input validation and graceful handling for malformed model output and local inference failures.
-
-## Viva preparation
-
-Be ready to explain:
-1. Why a local model and Ollama were selected.
-2. How the prompt constrains the response to a predictable JSON contract.
-3. How the agent moves through understanding, category selection and generation.
-4. Why model output is untrusted and validated by Python.
-5. How SQLite's `runs` and `test_cases` tables are related.
-6. How editing, deletion, history reload and CSV export work.
-7. Limitations: generated cases need human review; model output can vary; the application does not execute tests against a real product.
-
-## Responsible use
-
-AI-generated test cases are drafts. A QA professional must review expected behavior, assumptions, test data and coverage before using them for actual testing. Do not enter secrets, credentials or sensitive production data into prompts.
+**License:** For educational and internship purposes.
