@@ -207,4 +207,4 @@ Users can review and manage the generated test cases through the Streamlit dashb
 - The current application generates test cases but does not execute them against a real application.
 - Ollama and the selected local model must be installed to generate test cases.
 
-git add README.md
+
